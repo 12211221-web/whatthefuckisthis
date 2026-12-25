@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Выбери дверь</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #141414;
+            color: #ffffff;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            user-select: none;
+        }
+        h1 {
+            font-size: 24px;
+            font-weight: normal;
+            margin-bottom: 40px;
+            text-align: center;
+            color: #e0e0e0;
+        }
+        .doors-container {
+            display: flex;
+            gap: 40px;
+            justify-content: center;
+            flex-wrap: wrap;
+            padding: 0 20px;
+        }
+        .door-wrapper {
+            cursor: pointer;
+            transition: transform 0.25s ease, filter 0.25s ease;
+            text-align: center;
+        }
+        .door-wrapper:hover {
+            transform: scale(1.06);
+            filter: brightness(1.15);
+        }
+        .door-wrapper:active {
+            transform: scale(0.98);
+        }
+        .door-label {
+            margin-top: 12px;
+            font-size: 16px;
+            color: #999999;
+        }
+        /* Блок, который откроется при победе (если не включен переход на другой сайт) */
+        #win-screen {
+            display: none;
+            text-align: center;
+            background: #222;
+            padding: 40px;
+            border-radius: 10px;
+            border: 1px solid #333;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="game-screen">
+        <h1>За одной из дверей выход. Ошибёшься — вылетишь.</h1>
+        <div class="doors-container" id="doors">
+            <!-- Двери сгенерируются автоматически -->
+        </div>
+    </div>
+
+    <div id="win-screen">
+        <h2>Ты угадал дверь!</h2>
+        <p>Здесь будет следующий этап челленджа.</p>
+    </div>
+
+    <script>
+        // 1. Случайно загадываем правильную дверь (0, 1 или 2) при каждой загрузке страницы
+        const winningDoor = Math.floor(Math.random() * 3);
+
+        // Реалистичная SVG-графика деревянной двери с тенями и ручкой
+        const doorSVG = `
+        <svg width="160" height="280" viewBox="0 0 160 280" xmlns="http://w3.org">
+            <defs>
+                <linearGradient id="wood" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#4e2e18"/>
+                    <stop offset="50%" stop-color="#6b3e21"/>
+                    <stop offset="100%" stop-color="#3d2210"/>
+                </linearGradient>
+                <linearGradient id="panel" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#3b200e"/>
+                    <stop offset="100%" stop-color="#5c341a"/>
+                </linearGradient>
+                <radialGradient id="knob" cx="35%" cy="35%" r="65%">
+                    <stop offset="0%" stop-color="#fff099"/>
+                    <stop offset="50%" stop-color="#d4af37"/>
+                    <stop offset="100%" stop-color="#7a5c12"/>
+                </radialGradient>
+                <filter id="shadow" x="-10%" y="-10%" width="120%" height="120%">
+                    <feDropShadow dx="0" dy="8" stdDeviation="6" flood-color="#000000" flood-opacity="0.7"/>
+                </filter>
+            </defs>
+            <!-- Дверная коробка -->
+            <rect x="4" y="4" width="152" height="276" rx="4" fill="#261509" filter="url(#shadow)"/>
+            <!-- Полотно двери -->
+            <rect x="12" y="12" width="136" height="268" fill="url(#wood)" stroke="#2b170a" stroke-width="2"/>
+            <!-- Верхняя филенка -->
+            <rect x="28" y="28" width="104" height="95" rx="2" fill="url(#panel)" stroke="#2e180a" stroke-width="3"/>
+            <rect x="33" y="33" width="94" height="85" fill="none" stroke="#7d4a28" stroke-width="1"/>
+            <!-- Нижняя филенка -->
+            <rect x="28" y="145" width="104" height="110" rx="2" fill="url(#panel)" stroke="#2e180a" stroke-width="3"/>
+            <rect x="33" y="150" width="94" height="100" fill="none" stroke="#7d4a28" stroke-width="1"/>
+            <!-- Замочная скважина -->
+            <rect x="125" y="138" width="10" height="22" rx="3" fill="#b89428" stroke="#3a2805" stroke-width="1"/>
+            <circle cx="130" cy="151" r="2" fill="#1a1102"/>
+            <!-- Дверная ручка -->
+            <circle cx="130" cy="143" r="6" fill="url(#knob)" stroke="#3a2805" stroke-width="1"/>
+        </svg>`;
+
+        const container = document.getElementById("doors");
+
+        // Создаем 3 двери
+        for (let i = 0; i < 3; i++) {
+            const wrapper = document.createElement("div");
+            wrapper.className = "door-wrapper";
+            wrapper.innerHTML = doorSVG + `<div class="door-label">Дверь №${i + 1}</div>`;
+            
+            wrapper.onclick = () => handleDoorClick(i);
+            container.appendChild(wrapper);
+        }
+
+        function handleDoorClick(index) {
+            if (index === winningDoor) {
+                // ПРАВИЛЬНАЯ ДВЕРЬ:
+                document.getElementById("game-screen").style.display = "none";
+                document.getElementById("win-screen").style.display = "block";
+                
+                // Когда сделаем следующий сайт, просто раскомментируй строку ниже и вставь его ссылку:
+                // window.location.href = "https://github.io";
+            } else {
+                // НЕПРАВИЛЬНАЯ ДВЕРЬ:
+                // 1. Пытаемся закрыть вкладку/окно
+                window.open('', '_self', '');
+                window.close();
+                
+                // 2. Если браузер запретил закрытие, мгновенно стираем страницу в пустой белый лист
+                setTimeout(() => {
+                    window.location.replace("about:blank");
+                }, 50);
+            }
+        }
+    </script>
+
+</body>
+</html>
